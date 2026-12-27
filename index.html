@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
 #hold{flex:1;background:var(--paper);border:3px solid var(--line);border-radius:9px;padding:4px 8px;display:flex;align-items:center;gap:8px;height:70px;font-size:14px;line-height:1.25}
 #hold strong{font-size:32px;line-height:1}
 #hold em{font-style:normal;font-size:17px;font-weight:700;display:block}
-#hold span{flex:1}#hold small{font-size:13px;color:var(--soft)}
+#hold span{flex:1}#hold small{display:block;font-size:13px;color:var(--soft)}#hold em.sm{font-size:14px}
 #hold.bad{background:#f7dcd3}#hold.good{background:#dcebd9}
 @media(max-width:400px){#tray{grid-template-columns:repeat(5,31px);gap:3px;padding:4px}.slot button{width:27px}.slot svg{width:29px;height:29px}#hold strong{font-size:27px}}
 </style>
@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
 #card{margin:auto;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:400px}
 #card h2{font-size:32px;line-height:1.1;margin:0 0 4px}
 #card #copy{font-size:13px;margin:12px 0 0}#card p{margin:0 0 12px;font-size:16px}#card p small{display:block;font-size:14px;color:var(--soft)}
-#card .lab{font-size:14px;color:var(--soft);margin:10px 0 5px}
+#card .sub{margin:-2px 0 8px}#card .lab{font-size:14px;color:var(--soft);margin:10px 0 5px}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
 
 .row button,.go{min-height:48px;border:2px solid var(--line);border-radius:9px;background:#fff;font-size:16px;line-height:1.2;padding:4px}
@@ -97,29 +97,31 @@ button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
 #rev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #rev button{border:2px solid var(--line);border-radius:8px;background:#fff;padding:5px 9px;font-size:15px;min-height:46px}
 #rev b{font-size:23px;margin-right:4px}#rev svg{width:30px;height:30px;vertical-align:middle}
+#card .share{border-color:var(--red);color:var(--red);font-weight:700}
 #copy{font-size:13px;color:var(--soft);margin:12px 0 0;text-align:center}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script src="matter.min.js"></script>
 <script>
 {
-// 詞庫：每行一類，簡單的放前面。格式：繁 簡 拼音:西文。加字接在後面就好，聲調會自動從拼音判斷
+// 詞庫：每行一類，簡單的放前面。格式：繁 簡 拼音:西文:英文，注音查下面的 ZY（取自 GoodTeacher 讀音表）。新的音要在 ZY 補一筆。加字接在後面就好，聲調會自動從拼音判斷
 // 會讓人猶豫的字（雞魚蝦是動物也是食物）放 other，只在聲調模式出現
 const RAW={
- animal:'狗狗gǒu:perro 貓猫māo:gato 鳥鸟niǎo:pájaro 馬马mǎ:caballo 牛牛niú:vaca 羊羊yáng:oveja 豬猪zhū:cerdo 兔兔tù:conejo 虎虎hǔ:tigre 蛇蛇shé:serpiente 象象xiàng:elefante 鼠鼠shǔ:ratón 猴猴hóu:mono 熊熊xióng:oso 龜龟guī:tortuga 鹿鹿lù:ciervo 狼狼láng:lobo',
- food:'飯饭fàn:arroz 麵面miàn:fideos 蛋蛋dàn:huevo 肉肉ròu:carne 菜菜cài:verdura 湯汤tāng:sopa 糖糖táng:azúcar 米米mǐ:arroz_crudo 瓜瓜guā:melón 梨梨lí:pera 豆豆dòu:legumbre 餅饼bǐng:galleta 果果guǒ:fruta 鹽盐yán:sal 桃桃táo:durazno 粥粥zhōu:gachas_de_arroz',
- color:'紅红hóng:rojo 白白bái:blanco 黑黑hēi:negro 黃黄huáng:amarillo 藍蓝lán:azul 綠绿lǜ:verde 灰灰huī:gris 紫紫zǐ:morado 棕棕zōng:marrón 青青qīng:verde_azulado',
- insect:'蚊蚊wén:mosquito 蜂蜂fēng:abeja 蝶蝶dié:mariposa 蟻蚁yǐ:hormiga 蠅蝇yíng:mosca 蟬蝉chán:cigarra 蛾蛾é:polilla 蚤蚤zǎo:pulga 蝗蝗huáng:langosta',
- body:'手手shǒu:mano 口口kǒu:boca 頭头tóu:cabeza 眼眼yǎn:ojo 耳耳ěr:oreja 腳脚jiǎo:pie 嘴嘴zuǐ:boca 牙牙yá:diente 臉脸liǎn:cara 鼻鼻bí:nariz 心心xīn:corazón 腿腿tuǐ:pierna 背背bèi:espalda',
- nature:'山山shān:montaña 水水shuǐ:agua 火火huǒ:fuego 花花huā:flor 月月yuè:luna 雨雨yǔ:lluvia 樹树shù:árbol 草草cǎo:hierba 星星xīng:estrella 風风fēng:viento 雲云yún:nube 雪雪xuě:nieve 海海hǎi:mar 河河hé:río 石石shí:piedra',
- thing:'書书shū:libro 門门mén:puerta 車车chē:coche 床床chuáng:cama 杯杯bēi:vaso 筆笔bǐ:bolígrafo 燈灯dēng:lámpara 刀刀dāo:cuchillo 碗碗wǎn:tazón 鞋鞋xié:zapato 傘伞sǎn:paraguas 球球qiú:pelota 錢钱qián:dinero 船船chuán:barco 桌桌zhuō:mesa 椅椅yǐ:silla 窗窗chuāng:ventana 帽帽mào:gorra 褲裤kù:pantalón 襪袜wà:calcetín 鐘钟zhōng:reloj 筷筷kuài:palillos',
- other:'雞鸡jī:gallina 魚鱼yú:pez 蝦虾xiā:camarón 茶茶chá:té 酒酒jiǔ:alcohol'
+ animal:'狗狗gǒu:perro:dog 貓猫māo:gato:cat 鳥鸟niǎo:pájaro:bird 馬马mǎ:caballo:horse 牛牛niú:vaca:cow 羊羊yáng:oveja:sheep 豬猪zhū:cerdo:pig 兔兔tù:conejo:rabbit 虎虎hǔ:tigre:tiger 蛇蛇shé:serpiente:snake 象象xiàng:elefante:elephant 鼠鼠shǔ:ratón:mouse 猴猴hóu:mono:monkey 熊熊xióng:oso:bear 龜龟guī:tortuga:turtle 鹿鹿lù:ciervo:deer 狼狼láng:lobo:wolf',
+ food:'飯饭fàn:arroz:rice 麵面miàn:fideos:noodles 蛋蛋dàn:huevo:egg 肉肉ròu:carne:meat 菜菜cài:verdura:vegetables 湯汤tāng:sopa:soup 糖糖táng:azúcar:sugar 米米mǐ:arroz_crudo:uncooked_rice 瓜瓜guā:melón:melon 梨梨lí:pera:pear 豆豆dòu:legumbre:bean 餅饼bǐng:galleta:cookie 果果guǒ:fruta:fruit 鹽盐yán:sal:salt 桃桃táo:durazno:peach 粥粥zhōu:gachas_de_arroz:rice_porridge',
+ color:'紅红hóng:rojo:red 白白bái:blanco:white 黑黑hēi:negro:black 黃黄huáng:amarillo:yellow 藍蓝lán:azul:blue 綠绿lǜ:verde:green 灰灰huī:gris:gray 紫紫zǐ:morado:purple 棕棕zōng:marrón:brown 青青qīng:verde_azulado:blue-green',
+ insect:'蚊蚊wén:mosquito:mosquito 蜂蜂fēng:abeja:bee 蝶蝶dié:mariposa:butterfly 蟻蚁yǐ:hormiga:ant 蠅蝇yíng:mosca:fly 蟬蝉chán:cigarra:cicada 蛾蛾é:polilla:moth 蚤蚤zǎo:pulga:flea 蝗蝗huáng:langosta:locust',
+ body:'手手shǒu:mano:hand 口口kǒu:boca:mouth 頭头tóu:cabeza:head 眼眼yǎn:ojo:eye 耳耳ěr:oreja:ear 腳脚jiǎo:pie:foot 嘴嘴zuǐ:boca:mouth 牙牙yá:diente:tooth 臉脸liǎn:cara:face 鼻鼻bí:nariz:nose 心心xīn:corazón:heart 腿腿tuǐ:pierna:leg 背背bèi:espalda:back',
+ nature:'山山shān:montaña:mountain 水水shuǐ:agua:water 火火huǒ:fuego:fire 花花huā:flor:flower 月月yuè:luna:moon 雨雨yǔ:lluvia:rain 樹树shù:árbol:tree 草草cǎo:hierba:grass 星星xīng:estrella:star 風风fēng:viento:wind 雲云yún:nube:cloud 雪雪xuě:nieve:snow 海海hǎi:mar:sea 河河hé:río:river 石石shí:piedra:stone',
+ thing:'書书shū:libro:book 門门mén:puerta:door 車车chē:coche:car 床床chuáng:cama:bed 杯杯bēi:vaso:cup 筆笔bǐ:bolígrafo:pen 燈灯dēng:lámpara:lamp 刀刀dāo:cuchillo:knife 碗碗wǎn:tazón:bowl 鞋鞋xié:zapato:shoe 傘伞sǎn:paraguas:umbrella 球球qiú:pelota:ball 錢钱qián:dinero:money 船船chuán:barco:boat 桌桌zhuō:mesa:table 椅椅yǐ:silla:chair 窗窗chuāng:ventana:window 帽帽mào:gorra:hat 褲裤kù:pantalón:pants 襪袜wà:calcetín:sock 鐘钟zhōng:reloj:clock 筷筷kuài:palillos:chopsticks',
+ other:'雞鸡jī:gallina:chicken 魚鱼yú:pez:fish 蝦虾xiā:camarón:shrimp 茶茶chá:té:tea 酒酒jiǔ:alcohol:alcohol'
 };
-const CAT={animal:['動物','动物','Animales'],food:['食物','食物','Comida'],color:['顏色','颜色','Colores'],insect:['昆蟲','昆虫','Insectos'],body:['身體','身体','Cuerpo'],nature:['大自然','大自然','Naturaleza'],thing:['物品','物品','Cosas']};
+const CAT={animal:['動物','动物','Animales','Animals'],food:['食物','食物','Comida','Food'],color:['顏色','颜色','Colores','Colors'],insect:['昆蟲','昆虫','Insectos','Insects'],body:['身體','身体','Cuerpo','Body'],nature:['大自然','大自然','Naturaleza','Nature'],thing:['物品','物品','Cosas','Things']};
+const ZY={'bái':'ㄅㄞˊ','bèi':'ㄅㄟˋ','bí':'ㄅㄧˊ','bēi':'ㄅㄟ','bǐ':'ㄅㄧˇ','bǐng':'ㄅㄧㄥˇ','chuán':'ㄔㄨㄢˊ','chuáng':'ㄔㄨㄤˊ','chuāng':'ㄔㄨㄤ','chá':'ㄔㄚˊ','chán':'ㄔㄢˊ','chē':'ㄔㄜ','cài':'ㄘㄞˋ','cǎo':'ㄘㄠˇ','dié':'ㄉㄧㄝˊ','dàn':'ㄉㄢˋ','dòu':'ㄉㄡˋ','dāo':'ㄉㄠ','dēng':'ㄉㄥ','fàn':'ㄈㄢˋ','fēng':'ㄈㄥ','guā':'ㄍㄨㄚ','guī':'ㄍㄨㄟ','guǒ':'ㄍㄨㄛˇ','gǒu':'ㄍㄡˇ','huáng':'ㄏㄨㄤˊ','huā':'ㄏㄨㄚ','huī':'ㄏㄨㄟ','huǒ':'ㄏㄨㄛˇ','hé':'ㄏㄜˊ','hóng':'ㄏㄨㄥˊ','hóu':'ㄏㄡˊ','hēi':'ㄏㄟ','hǎi':'ㄏㄞˇ','hǔ':'ㄏㄨˇ','jiǎo':'ㄐㄧㄠˇ','jiǔ':'ㄐㄧㄡˇ','jī':'ㄐㄧ','kuài':'ㄎㄨㄞˋ','kù':'ㄎㄨˋ','kǒu':'ㄎㄡˇ','liǎn':'ㄌㄧㄢˇ','lán':'ㄌㄢˊ','láng':'ㄌㄤˊ','lí':'ㄌㄧˊ','lù':'ㄌㄨˋ','lǜ':'ㄌㄩˋ','miàn':'ㄇㄧㄢˋ','mào':'ㄇㄠˋ','mén':'ㄇㄣˊ','māo':'ㄇㄠ','mǎ':'ㄇㄚˇ','mǐ':'ㄇㄧˇ','niú':'ㄋㄧㄡˊ','niǎo':'ㄋㄧㄠˇ','qián':'ㄑㄧㄢˊ','qiú':'ㄑㄧㄡˊ','qīng':'ㄑㄧㄥ','ròu':'ㄖㄡˋ','shuǐ':'ㄕㄨㄟˇ','shé':'ㄕㄜˊ','shí':'ㄕˊ','shù':'ㄕㄨˋ','shān':'ㄕㄢ','shū':'ㄕㄨ','shǒu':'ㄕㄡˇ','shǔ':'ㄕㄨˇ','sǎn':'ㄙㄢˇ','tuǐ':'ㄊㄨㄟˇ','táng':'ㄊㄤˊ','táo':'ㄊㄠˊ','tóu':'ㄊㄡˊ','tù':'ㄊㄨˋ','tāng':'ㄊㄤ','wà':'ㄨㄚˋ','wén':'ㄨㄣˊ','wǎn':'ㄨㄢˇ','xiàng':'ㄒㄧㄤˋ','xié':'ㄒㄧㄝˊ','xióng':'ㄒㄩㄥˊ','xiā':'ㄒㄧㄚ','xuě':'ㄒㄩㄝˇ','xīn':'ㄒㄧㄣ','xīng':'ㄒㄧㄥ','yuè':'ㄩㄝˋ','yá':'ㄧㄚˊ','yán':'ㄧㄢˊ','yáng':'ㄧㄤˊ','yíng':'ㄧㄥˊ','yú':'ㄩˊ','yún':'ㄩㄣˊ','yǎn':'ㄧㄢˇ','yǐ':'ㄧˇ','yǔ':'ㄩˇ','zhuō':'ㄓㄨㄛ','zhōng':'ㄓㄨㄥ','zhōu':'ㄓㄡ','zhū':'ㄓㄨ','zuǐ':'ㄗㄨㄟˇ','zōng':'ㄗㄨㄥ','zǎo':'ㄗㄠˇ','zǐ':'ㄗˇ','é':'ㄜˊ','ěr':'ㄦˇ'};
 const W=[];
-for(const g in RAW)RAW[g].split(' ').forEach(x=>{const m=x.match(/^(.)(.)([^:]+):(.+)$/u),q=m[3].normalize('NFD');W.push({g,tr:m[1],si:m[2],py:m[3],es:m[4].replaceAll('_',' '),t:/\u0304/.test(q)?1:/\u0301/.test(q)?2:/\u030c/.test(q)?3:4})});
-const LV=[{n:'初級',es:'Fácil',per:4},{n:'中級',es:'Medio',per:6},{n:'高級',es:'Difícil',per:8}];
-const TN=[['一聲','一声','1.er tono'],['二聲','二声','2.º tono'],['三聲','三声','3.er tono'],['四聲','四声','4.º tono']];
+for(const g in RAW)RAW[g].split(' ').forEach(x=>{const m=x.match(/^(.)(.)([^:]+):([^:]+):(.+)$/u),q=m[3].normalize('NFD');W.push({g,tr:m[1],si:m[2],py:m[3],es:m[4].replaceAll('_',' '),en:m[5].replaceAll('_',' '),zy:ZY[m[3]],t:/\u0304/.test(q)?1:/\u0301/.test(q)?2:/\u030c/.test(q)?3:4})});
+const LV=[{n:'初級',es:'Fácil',en:'Easy',per:4},{n:'中級',es:'Medio',en:'Medium',per:6},{n:'高級',es:'Difícil',en:'Hard',per:8}];
+const TN=[['一聲','一声','1.er tono','1st tone'],['二聲','二声','2.º tono','2nd tone'],['三聲','三声','3.er tono','3rd tone'],['四聲','四声','4.º tono','4th tone']];
 const CUR=['','M5 7H41','M6 23L40 5','M5 9L20 24L41 6','M6 5L40 23'];
 const TRAY=5;
 const $=i=>document.getElementById(i);
@@ -247,23 +249,53 @@ function room(){
  $('room').innerHTML=`<g fill="none" stroke="#5a3a22" stroke-linejoin="round" stroke-linecap="round">${o}</g>`;
 }
 
-let P={mode:'tone',lv:0,si:false,say:true};
-try{P={...P,...JSON.parse(localStorage.getItem('tonos.sample')||'{}')}}catch(e){}
-const saveP=()=>{try{localStorage.setItem('tonos.sample',JSON.stringify(P))}catch(e){}};
+// 這個遊戲自己的選項；字形、語言、拼音注音、語速用所有遊戲共用的 hanziGames.settings
+let P={mode:'tone',lv:0,say:true};
+try{const o=JSON.parse(localStorage.getItem('ordenaHanzi.prefs')||'{}')||{};if(['tone','cat'].includes(o.mode))P.mode=o.mode;if([0,1,2].includes(o.lv))P.lv=o.lv;if(typeof o.say==='boolean')P.say=o.say}catch(e){}
+const saveP=()=>{try{localStorage.setItem('ordenaHanzi.prefs',JSON.stringify(P))}catch(e){}};
+/* ============ 共用設定（和小狗找寶藏同一份 hanziGames.settings） ============ */
+const SETTINGS_KEY = 'hanziGames.settings';
+const SET_OPTS = { script:['trad','simp'], lang:['es','en','zh'], phon:['pinyin','zhuyin','both','off'], rate:['slow','normal','fast'] };
+const RATE_VALUE = { slow:0.45, normal:0.65, fast:0.85 };
+function writeSettings(o){
+  try{
+    let cur = {};
+    try{ cur = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; }catch(e){}
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(cur, { v:1, script:o.script, lang:o.lang, phon:o.phon, rate:o.rate })));
+  }catch(e){}
+}
+function readSettings(){
+  const out = { v:1, script:'trad', lang:'es', phon:'pinyin', rate:'normal' };
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); }catch(e){}
+  if (saved && typeof saved === 'object'){
+    Object.keys(SET_OPTS).forEach(k => { if (SET_OPTS[k].includes(saved[k])) out[k] = saved[k]; });
+  } else writeSettings(out);
+  return out;
+}
+const Settings = readSettings();
 let S=null,held=null,note=null;
-const ch=w=>P.si?w.si:w.tr;
+const simp=()=>Settings.script==='simp';
+const ch=w=>simp()?w.si:w.tr;
+const S2T='並來個優內兩別則剛動區參唸單國圖實寫寬寶專對層師帳帶幫幾庫後從戲換擋敗數斷時暫會東樣機檔欄權決沒測準滿漢瀏灣無狀猶現畫疊碼種稱筆簡紀紅納純紙級結給統綠網線練績繼續習聲聽舊藍號蝦蟲補裝裡製複規覽記訪設許詞試話該語誤調請讀讓貼載辦這連進遊過選還邊鈕錄錯鐘長開間關際隨雞離難靜響頁項顆題顏類顯飛體鬆魚麼黃點龍',S2S='并来个优内两别则刚动区参念单国图实写宽宝专对层师帐带帮几库后从戏换挡败数断时暂会东样机档栏权决没测准满汉浏湾无状犹现画叠码种称笔简纪红纳纯纸级结给统绿网线练绩继续习声听旧蓝号虾虫补装里制复规览记访设许词试话该语误调请读让贴载办这连进游过选还边钮录错钟长开间关际随鸡离难静响页项颗题颜类显飞体松鱼么黄点龙';
+const z=t=>simp()?t.replace(/[\u4e00-\u9fff]/g,c=>{const i=S2T.indexOf(c);return i<0?c:S2S[i]}):t; // 簡體介面：台灣用字，只換字形
+const fx=(es,en)=>Settings.lang==='zh'?'':Settings.lang==='en'?en:es;
+const bi=(zh,es,en)=>z(zh)+(Settings.lang==='zh'?'':`<small>${fx(es,en)}</small>`);        // 中文大字，外文小字在下面
+const li=(zh,es,en)=>z(zh)+(Settings.lang==='zh'?'':' '+fx(es,en));                           // 同一行
+const mean=w=>fx(w.es,w.en);
+const phon=(w,b)=>{const a=Settings.phon,o=[];if(a==='pinyin'||a==='both')o.push(b?bare(w.py):w.py);if(a==='zhuyin'||a==='both')o.push(b?w.zy.replace(/[ˊˇˋ˙]/g,''):w.zy);return o.join(' ')};
 const bare=s=>s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'').normalize('NFC');
 const boxes=()=>S.mode==='tone'?TN:S.cats.map(c=>CAT[c]);
 const nums=()=>boxes().map((_,i)=>i+1);
-const nm=b=>b[P.si?1:0];
-const lang=()=>P.si?'zh-Hans':'zh-Hant';
+const nm=b=>b[simp()?1:0];const bx=b=>fx(b[2],b[3]);
+const lang=()=>simp()?'zh-Hans':'zh-Hant';
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function say(w){
  if(!('speechSynthesis' in window))return;
  try{
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(w.tr);u.lang='zh-TW';u.rate=.65;
+  const u=new SpeechSynthesisUtterance(w.tr);u.lang='zh-TW';u.rate=RATE_VALUE[Settings.rate];
   const v=speechSynthesis.getVoices(),f=r=>v.find(x=>r.test(x.lang.replace('_','-')));
   const pick=f(/^zh-(Hant-)?TW/i)||f(/^(zh-(Hans-)?CN|cmn)/i);if(pick)u.voice=pick;
   speechSynthesis.speak(u);
@@ -287,7 +319,7 @@ const inTray=()=>S.items.filter(o=>o.at==='tray').sort((a,b)=>a.ts-b.ts);
 
 function draw(){
  const per=S.items.length/boxes().length;
- $('left').textContent='剩 '+S.items.filter(o=>o.at!=='done').length;
+ $('left').textContent=z('剩')+' '+S.items.filter(o=>o.at!=='done').length;
  bins();$('boxes').className='in'+(held!=null?' ready':'');
  nums().forEach(t=>{const c=S.items.filter(o=>o.at==='done'&&o.k===t).length,b=$('b'+t);
   b.querySelector('i').textContent=c+'/'+per;b.classList.toggle('full',c===per)});
@@ -295,8 +327,9 @@ function draw(){
  $('tray').innerHTML=Array.from({length:TRAY},(_,i)=>{const o=tr[i];return '<div class="slot">'+(o?`<button data-id="${o.id}" lang="${lang()}" class="${held===o.id?'on':''}" aria-label="${ch(W[o.w])}">${face(o)}</button>`:'')+'</div>'}).join('');
  for(const[id,n]of node)n.el.classList.toggle('on',held===id);
  const h=$('hold');h.className=note?note.k:'';
- if(held!=null){const o=it(held),w=W[o.w],tn=S.mode==='tone';h.innerHTML=`<strong lang="${lang()}">${ch(w)}</strong><span><em>${note?.py||!tn?w.py:bare(w.py)}</em>${note?note.t:!tn&&o.miss?`意思是<br><small>${w.es}</small>`:`放哪一箱？<br><small>${tn?'¿Qué tono?':'¿Qué grupo?'}</small>`}</span>`}
- else h.innerHTML='<span>'+(note?note.t:'拿一個字<br><small>Toma un carácter</small>')+'</span>';
+ if(held!=null){const o=it(held),w=W[o.w],tn=S.mode==='tone',f=phon(w,tn&&!note?.py);
+  h.innerHTML=`<strong lang="${lang()}">${ch(w)}</strong><span>${f?`<em class="${f.length>9?'sm':''}">${f}</em>`:''}${note?note.t:!tn&&o.miss&&mean(w)?`${z('意思是')}<small>${mean(w)}</small>`:bi('放哪一箱？',tn?'¿Qué tono?':'¿Qué grupo?',tn?'Which tone?':'Which group?')}</span>`}
+ else h.innerHTML='<span>'+(note?note.t:bi('拿一個字','Toma un carácter','Pick a character'))+'</span>';
 }
 
 function take(id,quiet){
@@ -315,17 +348,17 @@ function put(t,rect){
  const from=rect||el.getBoundingClientRect(),html=face(o);
  say(w);
  if(o.k===t){
-  o.at='done';gone(o.id);held=null;note={k:'good',t:'對了！<br><small>¡Muy bien!</small>'};
+  o.at='done';gone(o.id);held=null;note={k:'good',t:bi('對了！','¡Muy bien!','Well done!')};
   const r=box.getBoundingClientRect();fly(from,r,html);
-  const p=document.createElement('div');p.className='pop';p.lang=lang();p.textContent=ch(w)+' '+w.py;
+  const p=document.createElement('div');p.className='pop';p.lang=lang();p.textContent=(ch(w)+' '+phon(w)).trim();
   p.style.left=Math.min(innerWidth-62,Math.max(62,r.left+r.width/2))+'px';p.style.top=r.bottom-12+'px';document.body.append(p);setTimeout(()=>p.remove(),1500);
   if(S.items.every(x=>x.at==='done'))S.over='win';
  }else{
   o.miss++;box.classList.remove('no');void box.offsetWidth;box.classList.add('no');
   if(o.at==='table'){
-   gone(o.id);o.at='tray';o.ts=Date.now();held=null;note={k:'bad',t:`不是${nm(boxes()[t-1])}，先放旁邊<br><small>No: ${boxes()[t-1][2]}</small>`};
+   gone(o.id);o.at='tray';o.ts=Date.now();held=null;note={k:'bad',t:bi(`不是${boxes()[t-1][0]}，先放旁邊`,`No: ${boxes()[t-1][2]}`,`Not: ${boxes()[t-1][3]}`)};
    if(inTray().length>=TRAY)S.over='lose';
-  }else note={k:'bad',py:true,t:`是${nm(boxes()[o.k-1])}<br><small>${S.mode==='tone'?boxes()[o.k-1][2]:w.es}</small>`};
+  }else note={k:'bad',py:true,t:bi(`是${boxes()[o.k-1][0]}`,S.mode==='tone'?boxes()[o.k-1][2]:w.es,S.mode==='tone'?boxes()[o.k-1][3]:w.en)};
  }
  draw();if(S.over)setTimeout(end,900);
 }
@@ -359,48 +392,290 @@ $('app').addEventListener('click',e=>{
  if(e.target.closest('#hold')&&held!=null)say(W[it(held).w]);
 });
 
-const seg=(k,opts)=>`<div class="row">${opts.map(([v,a,b])=>`<button data-k="${k}" data-v='${v}' aria-pressed="${JSON.stringify(P[k])===String(v)}">${a}<small>${b}</small></button>`).join('')}</div>`;
-function menu(playing){
- $('card').innerHTML=`<h2>漢字收納</h2><p style="margin:-2px 0 8px">Ordena los hanzi</p><p>房間裡堆滿了字。拿一個，放進對的箱子。<small>Todo está lleno de caracteres. Toma uno y ponlo en su caja.</small></p>
- <p>放錯的會排到旁邊，${TRAY} 格滿了就結束。<small>Con ${TRAY} errores sin resolver, termina el juego.</small></p>
- <div class="lab">玩法 Modo</div>${seg('mode',[['"tone"','聲調','Tonos'],['"cat"','意思分類','Grupos al azar']])}
- <div class="lab">難度 Nivel</div>${seg('lv',LV.map((l,i)=>[i,l.n,l.es]))}
- <div class="lab">字形 Caracteres</div>${seg('si',[[false,'繁體','Tradicional'],[true,'簡體','Simplificado']])}
- <div class="lab">拿起來就唸 Leer al tomar</div>${seg('say',[[true,'唸','Sí, ayuda'],[false,'不唸','No, más difícil']])}
- <button class="go" data-a="new">開始 Empezar</button>${playing?'<button class="go alt" data-a="back">繼續玩 Seguir jugando</button>':''}
- <p id="copy">© 2026 @cadadiaunosminutos_ben_chino</p>`;
- $('veil').hidden=false;
+const btn=(d,v,on,t)=>`<button data-${d} data-v='${JSON.stringify(v)}' aria-pressed="${on}">${t}</button>`;
+const seg=(k,o)=>`<div class="row">${o.map(([v,...t])=>btn(`k="${k}"`,v,P[k]===v,bi(...t))).join('')}</div>`;
+const sset=(k,o)=>`<div class="row">${o.map(([v,...t])=>btn(`s="${k}"`,v,Settings[k]===v,bi(...t))).join('')}</div>`;
+const lab=(...t)=>`<div class="lab">${li(...t)}</div>`;
+let playing=false;
+function menu(){
+ $('card').innerHTML=`<h2>${z('漢字收納')}</h2>${Settings.lang==='zh'?'':'<p class="sub">Ordena los hanzi</p>'}<p>${bi('房間裡堆滿了字。拿一個，放進對的箱子。','Todo está lleno de caracteres. Toma uno y ponlo en su caja.','The room is full of characters. Pick one and put it in the right box.')}</p>
+ <p>${bi(`放錯的會排到旁邊，${TRAY} 格滿了就結束。`,`Con ${TRAY} errores sin resolver, termina el juego.`,`With ${TRAY} unsolved mistakes, the game ends.`)}</p>
+ ${lab('玩法','Modo','Mode')}${seg('mode',[['tone','聲調','Tonos','Tones'],['cat','意思分類','Grupos al azar','Random groups']])}
+ ${lab('難度','Nivel','Level')}${seg('lv',LV.map((l,i)=>[i,l.n,l.es,l.en]))}
+ ${lab('拿起來就唸','Leer al tomar','Read aloud when picked')}${seg('say',[[true,'唸','Sí, ayuda','Yes, helps'],[false,'不唸','No, más difícil','No, harder']])}
+ <button class="go" data-a="new">${li('開始','Empezar','Start')}</button>${playing?`<button class="go alt" data-a="back">${li('繼續玩','Seguir jugando','Keep playing')}</button>`:''}<button class="go alt" data-a="set">⚙ ${li('設定','Ajustes','Settings')}</button>
+ <p id="copy">© 2026 @cadadiaunosminutos_ben_chino ｜ ${li('保留所有權利','/ Todos los derechos reservados','/ All rights reserved')}</p>`;
+ $('veil').hidden=false;$('veil').scrollTop=0;
 }
+function settings(){
+ $('card').innerHTML=`<h2>⚙ ${li('設定','Ajustes','Settings')}</h2>
+ ${lab('字形','Caracteres','Characters')}${sset('script',[['trad','繁體','Tradicional','Traditional'],['simp','簡體','Simplificado','Simplified']])}
+ ${lab('介面語言','Idioma','Language')}${sset('lang',[['es','中＋西','Español','Spanish'],['en','中＋英','Inglés','English'],['zh','純中文','Solo chino','Chinese only']])}
+ ${lab('拼音／注音','Pronunciación','Pronunciation')}${sset('phon',[['pinyin','拼音','Pinyin','Pinyin'],['zhuyin','注音','Zhuyin','Zhuyin'],['both','都要','Ambos','Both'],['off','不要','Ninguno','None']])}
+ ${lab('語速','Velocidad de la voz','Speech speed')}${sset('rate',[['slow','慢','Lenta','Slow'],['normal','普通','Normal','Normal'],['fast','快','Rápida','Fast']])}
+ <button class="go" data-a="menu">${li('好了','Listo','Done')}</button>`;
+ $('veil').hidden=false;$('veil').scrollTop=0;
+}
+/* ══════════════════════════════════════════════════════════
+   parts/share.js — 分享成績（共用零件）
+   2026-11-16 從墨龍飛天（el-dragon-de-tinta）的 shareMessage／doShare 抽出來。
+
+   【給遊戲的用法】
+   1. 貼進遊戲（或放進該遊戲的共用檔）。遊戲自己決定「一句話」怎麼寫（暱稱、分數、遊戲名、語言），
+      然後呼叫：  const r = await HGShare.send({ title, text, url });
+      r 是下面四種之一，遊戲用它換按鈕上的提示字：
+        'shared'  系統分享選單送出了
+        'aborted' 玩家自己關掉選單 → 什麼都不做（不要顯示失敗）
+        'copied'  不支援分享選單（或分享出錯）→ 已把「一句話＋連結」複製到剪貼簿
+        'failed'  連複製也失敗
+   2. 連結一律是遊戲的公開頁，後面加 ?ref=share（「從分享進來」的記號）；
+      不帶班級碼、練習碼這類參數。
+   3. 地圖／別的頁面用 iframe 嵌入遊戲時，iframe 要加 allow="web-share"，
+      不然在 iframe 裡的分享選單打不開，只會走複製。
+
+   【統一規則（2026-11-16 Ben 決定，所有遊戲一樣）】
+   - 分享鈕放在「結算畫面」的按鈕列：在「再玩一次」之後、「離開」之前；
+     如果結算畫面只有一顆主要按鈕，分享鈕放在它的正上方。
+   - 樣式：空心外框；文字「分享成績 Compartir resultado」（依語言換）。
+   - 分數 0（或更低）不顯示。
+   - 不要用 .btn-restart 這個 class（測試和程式會用它找「再玩一次／回到地圖」）。
+   ══════════════════════════════════════════════════════════ */
+const HGShare = (() => {
+  async function copyText(s) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(s); return true; } } catch (e) {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const r = document.execCommand('copy'); ta.remove(); return !!r;
+    } catch (e) { return false; }
+  }
+  async function send({ title, text, url }) {
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }   // 其他錯誤改走複製
+    }
+    return (await copyText(text + '\n' + url)) ? 'copied' : 'failed';
+  }
+  return { copyText, send };
+})();
+
+const PAGE='https://wangchiapin.github.io/ordena-los-hanzi/';
+// 分享的一句話：沒有分數，用一個字出題，讓朋友想點進來。先挑剛才放錯的字
+function shareText(){
+ const win=S.over==='win',miss=S.items.filter(o=>o.miss),o=miss[0]||S.items[S.items.length-1],c=ch(W[o.w]),n=S.items.filter(x=>x.at==='done').length,tn=S.mode==='tone';
+ const q=tn?[`考考你：「${c}」是第幾聲？`,`¿Sabes qué tono tiene «${c}»?`,`Do you know which tone “${c}” is?`]:[`考考你：「${c}」是什麼意思？`,`¿Sabes qué significa «${c}»?`,`Do you know what “${c}” means?`];
+ const a=!win?['我的房間被漢字塞爆了，快來幫我收！','¡Los hanzi invadieron mi habitación! ¿Me ayudas a ordenarla?','Hanzi took over my room! Can you help me tidy up?']
+  :!miss.length?[`我把 ${n} 個漢字全部收好了，一個都沒放錯！`,`¡Ordené ${n} hanzi sin un solo error!`,`I sorted ${n} hanzi without a single mistake!`]
+  :[`我把堆滿房間的 ${n} 個漢字都收好了！`,`¡Ordené los ${n} hanzi que llenaban mi habitación!`,`I sorted all ${n} hanzi that filled my room!`];
+ const i=Settings.lang==='zh'?0:Settings.lang==='en'?2:1,t=['「漢字收納」','«Ordena los hanzi» 漢字收納','“Ordena los hanzi” 漢字收納'][i];
+ const m=`${a[i]} ${q[i]} 👉 ${t}`;return i===0?z(m.replace(/([！。？]) /g,'$1')):m.replace('漢字收納',z('漢字收納'));
+}
+async function share(b){
+ const r=await HGShare.send({title:z('漢字收納')+' · Ordena los hanzi',text:shareText(),url:PAGE+'?ref=share'});
+ if(r==='copied')b.innerHTML=li('已複製，可以貼給朋友','Copiado: pégalo en un chat','Copied, paste it in a chat');
+ if(r==='failed')b.innerHTML=li('沒辦法分享','No se pudo compartir','Could not share');
+}
+let t0=0;
+const hg=(f,...a)=>{try{window.HGPlays?.[f](...a)}catch(e){}};
 function end(){
+ playing=false;
  const win=S.over==='win',bad=[...new Set(S.items.filter(o=>o.miss).map(o=>o.w))];
- $('card').innerHTML=`<h2>${win?'收好了！':'旁邊放滿了'}</h2><p>${win?(bad.length?`放錯過 ${bad.length} 個字，再聽一次。`:'一個都沒放錯。'):'再聽一次這些字，然後重來。'}<small>${win?(bad.length?'Escucha otra vez los que fallaste.':'¡Todo ordenado sin errores!'):'Escucha estos caracteres e inténtalo de nuevo.'}</small></p>
- <div id="rev">${bad.map(i=>`<button data-w="${i}"><b lang="${lang()}">${ch(W[i])}</b>${W[i].py}<br><small>${W[i].es}</small></button>`).join('')}</div>
- <button class="go" data-a="new">再玩一次 Otra vez</button>${win&&P.lv<2?`<button class="go alt" data-a="next">下一級：${LV[P.lv+1].n} ${LV[P.lv+1].es}</button>`:''}<button class="go alt" data-a="menu">選單 Menú</button>`;
- $('veil').hidden=false;
+ hg('end',{secs:(Date.now()-t0)/1000});
+ $('card').innerHTML=`<h2>${z(win?'收好了！':'旁邊放滿了')}</h2><p>${win?(bad.length?bi(`放錯過 ${bad.length} 個字，再聽一次。`,'Escucha otra vez los que fallaste.','Listen again to the ones you missed.'):bi('一個都沒放錯。','¡Todo ordenado sin errores!','All sorted with no mistakes!')):bi('再聽一次這些字，然後重來。','Escucha estos caracteres e inténtalo de nuevo.','Listen to these characters and try again.')}</p>
+ <div id="rev">${bad.map(i=>`<button data-w="${i}"><b lang="${lang()}">${ch(W[i])}</b>${phon(W[i])}<br><small>${mean(W[i])}</small></button>`).join('')}</div>
+ <button class="go" data-a="new">${li('再玩一次','Otra vez','Play again')}</button>${win&&P.lv<2?`<button class="go alt" data-a="next">${li('下一級：'+LV[P.lv+1].n,LV[P.lv+1].es,LV[P.lv+1].en)}</button>`:''}<button class="go alt share" data-a="share">${li('分享給朋友','Compartir','Share')}</button><button class="go alt" data-a="menu">${li('選單','Menú','Menu')}</button>`;
+ $('veil').hidden=false;$('veil').scrollTop=0;
+}
+function chrome(){ // 畫面最上面固定的文字
+ document.documentElement.lang=lang();document.querySelector('#top h1').textContent=z('漢字收納');$('menu').textContent=li('選單','Menú','Menu');
 }
 $('card').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.w)return say(W[b.dataset.w]);
- if(b.dataset.k){P[b.dataset.k]=JSON.parse(b.dataset.v);saveP();const p=!!$('card').querySelector('[data-a=back]');if(b.dataset.k==='si')mount(true);menu(p);draw();return}
- const a=b.dataset.a;if(a==='menu')return menu(false);
+ if(b.dataset.k){P[b.dataset.k]=JSON.parse(b.dataset.v);saveP();return menu()}
+ if(b.dataset.s){const k=b.dataset.s;Settings[k]=JSON.parse(b.dataset.v);writeSettings(Settings);note=null;if(k==='script')mount(true);chrome();settings();return draw()}
+ const a=b.dataset.a;if(a==='menu')return menu();if(a==='set')return settings();if(a==='share')return share(b);
  if(a==='next'){P.lv++;saveP()}
- if(a!=='back'){build();draw()}
+ if(a!=='back'){build();draw();playing=true;t0=Date.now();hg('start',`${P.mode}_${['easy','mid','hard'][P.lv]}_${P.say?'say':'nosay'}`)}
  $('veil').hidden=true;
 });
-$('menu').onclick=()=>menu(!S.over);
+$('menu').onclick=()=>menu();
 let binKey='';
 function bins(){
- const key=S.mode+S.cats+P.si;if(key===binKey)return;binKey=key;
+ const key=S.mode+S.cats+Settings.script+Settings.lang;if(key===binKey)return;binKey=key;
  $('boxes').style.gridTemplateColumns=`repeat(${boxes().length},minmax(0,112px))`;
- $('boxes').innerHTML=nums().map(t=>`<button class="box" id="b${t}" aria-label="${nm(boxes()[t-1])}"><svg class="bin" viewBox="0 0 84 98" preserveAspectRatio="none" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"><path class="bd" fill="#fff9ea" d="M5 27L10 95H74L79 27Z"/><path fill="#e6dac2" stroke="none" d="M7 29H77L76.500 35H7.500Z"/><path fill="#f3e8d0" d="M12 3H72L82 20V28H2V20Z"/><path fill="#a8957c" d="M16 7H68L75 20H9Z"/><path fill="#8d7a62" stroke="none" d="M18 9H66L68 13H16Z"/></svg>${S.mode==='tone'?`<svg class="tone" viewBox="0 0 46 28" fill="none" stroke="#c0432f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="${CUR[t]}"/></svg><b>${nm(TN[t-1])}</b>`:`<b class="cat">${nm(boxes()[t-1])}</b><small>${boxes()[t-1][2]}</small>`}<i></i></button>`).join('');
+ $('boxes').innerHTML=nums().map(t=>`<button class="box" id="b${t}" aria-label="${nm(boxes()[t-1])}"><svg class="bin" viewBox="0 0 84 98" preserveAspectRatio="none" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"><path class="bd" fill="#fff9ea" d="M5 27L10 95H74L79 27Z"/><path fill="#e6dac2" stroke="none" d="M7 29H77L76.5 35H7.5Z"/><path fill="#f3e8d0" d="M12 3H72L82 20V28H2V20Z"/><path fill="#a8957c" d="M16 7H68L75 20H9Z"/><path fill="#8d7a62" stroke="none" d="M18 9H66L68 13H16Z"/></svg>${S.mode==='tone'?`<svg class="tone" viewBox="0 0 46 28" fill="none" stroke="#c0432f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="${CUR[t]}"/></svg><b>${nm(TN[t-1])}</b>`:`<b class="cat">${nm(boxes()[t-1])}</b><small>${bx(boxes()[t-1])}</small>`}<i></i></button>`).join('');
 }
 const ro=new ResizeObserver(fit);ro.observe($('scene'));
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,open:$('veil').hidden}));
-const start=s=>{if(s?.S?.v===2&&!s.S.over){S=s.S;mount(true);if(s.open)$('veil').hidden=true;else menu(true)}else{build(true);menu(false)}draw();requestAnimationFrame(loop)};
+const start=s=>{if(s?.S?.v===2&&!s.S.over){S=s.S;playing=true;t0=Date.now();mount(true);if(s.open)$('veil').hidden=true;else menu()}else{build(true);menu()}chrome();draw();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
 }
+</script>
+<script>
+/* ===== 遊玩紀錄（hgPlays）— 每個遊戲共用，貼在 </body> 前 =====
+   用法：
+     HGPlays.visit();                       // 頁面打開時（本檔會自動呼叫一次）
+     HGPlays.start('easy', '小明');         // 真的開始玩一局（關卡／難度、暱稱都可省略）
+     HGPlays.end({score: 120, name: '小明'}); // 這一局正常結算（score、name 可省略）
+   沒呼叫 end 的那一局，後台就會顯示「沒玩完」。
+   寫到 memorma 專案：plays（每局）、visits（每台裝置每天每遊戲一筆）。
+   兩者都會多帶一個 tz（玩家裝置的時區，例如 America/Mexico_City），後台用它推測玩家來自哪個國家；抓不到就不帶。
+   也會多帶一個 ref（從哪裡進來的記號，例如網址 ?ref=share＝朋友分享的連結；沒有就不帶）。
+   （memorma 的 Firestore 規則要允許 tz、ref 欄位，主檔在 game-kit 的 firebase-rules/memorma-24dab.rules.txt。
+     ⚠ 規則要先貼進 Firebase，才能推帶 ref 的遊戲；不然舊規則會擋掉帶 ref 的紀錄）
+   任何錯誤都靜默，不影響遊戲。 */
+(function () {
+  var GAME = 'ordena_hanzi';          // ← 每個遊戲改成自己的代號（英文小寫、底線）
+  var NAME_GETTER = null;                // ← 可選：function(){ return 目前暱稱或'' }
+  var CFG = { apiKey: 'AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60', authDomain: 'memorma-24dab.firebaseapp.com',
+              projectId: 'memorma-24dab', appId: '1:806709458465:web:f0d12acb2f911f2f165560' };
+  var V = '10.12.2', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
+  var cur = null, readyP = null, lib = null;
+
+  function tzName() { // 玩家裝置的時區；抓不到就回空字串（這時紀錄不帶 tz）
+    try { return String(Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 64); } catch (e) { return ''; }
+  }
+  var TZ = tzName();
+
+  /* ref：這個訪客是從哪裡進來的記號（例如 ?ref=share＝朋友分享的連結）。
+     只收英數字、底線、連字號，最長 16 字，統一小寫；其他一律忽略（規則也限制 1～16 字串）。
+     網址有 ?ref= 就記下並暫存在這個分頁（sessionStorage，同分頁的 iframe 讀得到、分頁關掉就消失）；
+     沒有就讀暫存。所以「首頁收到記號、遊戲頁（iframe）才寫紀錄」也記得到。 */
+  function cleanRef(x) { x = String(x == null ? '' : x).trim().toLowerCase(); return /^[a-z0-9_-]{1,16}$/.test(x) ? x : ''; }
+  function refName() {
+    var r = '';
+    try { r = cleanRef(new URLSearchParams(location.search).get('ref')); } catch (e) {}
+    try { if (r) sessionStorage.setItem('hg.ref', r); else r = cleanRef(sessionStorage.getItem('hg.ref')); } catch (e) {}
+    return r;
+  }
+  var REF = refName();
+
+  function gid() { try { return (HG.gameFn ? HG.gameFn() : GAME) || GAME; } catch (e) { return GAME; } } // taiwan-life 這類共用引擎的遊戲可改寫 HGPlays.gameFn
+  function day() { // 以台灣時間（UTC+8）算「哪一天」，方便老師對帳
+    var d = new Date(Date.now() + 8 * 3600e3);
+    return d.toISOString().slice(0, 10);
+  }
+  function ls(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+    return null;
+  }
+  function ready() {
+    if (readyP) return readyP;
+    readyP = (async function () {
+      var A = await import(CDN + 'firebase-app.js');
+      var Au = await import(CDN + 'firebase-auth.js');
+      var F = await import(CDN + 'firebase-firestore.js');
+      var app = A.initializeApp(CFG, 'hgplays');
+      var auth = Au.getAuth(app);
+      if (!auth.currentUser) await Au.signInAnonymously(auth);
+      else await auth.authStateReady();
+      lib = { F: F, db: F.getFirestore(app), uid: auth.currentUser.uid };
+      return lib;
+    })().catch(function () { readyP = null; return null; });
+    return readyP;
+  }
+  function getName(n) {
+    if (n) return String(n).slice(0, 36);
+    try { if (NAME_GETTER) return String(NAME_GETTER() || '').slice(0, 36); } catch (e) {}
+    return '';
+  }
+
+  var HG = window.HGPlays = {
+    /* 每台裝置每天、每個遊戲只算一次訪客 */
+    visit: function () {
+      var g = gid(), d = day(), key = 'hg.visit.' + g;
+      if (ls(key) === d) return;
+      ready().then(function (L) {
+        if (!L) return;
+        var id = d + '_' + g + '_' + L.uid;
+        var v = { game: g, day: d, uid: L.uid, at: L.F.serverTimestamp() };
+        if (TZ) v.tz = TZ;
+        if (REF) v.ref = REF;
+        return L.F.setDoc(L.F.doc(L.db, 'visits', id), v)
+          .then(function () { ls(key, d); });
+      }).catch(function () {});
+    },
+    /* 真的開始玩一局 */
+    start: function (level, name) {
+      var mine = cur = { id: null, level: level == null ? '' : String(level).slice(0, 30) };
+      ready().then(function (L) {
+        if (!L) return;
+        var data = { game: gid(), level: mine.level, uid: L.uid, name: getName(name), day: day(),
+                     startedAt: L.F.serverTimestamp(), done: false };
+        if (TZ) data.tz = TZ;
+        if (REF) data.ref = REF;
+        return L.F.addDoc(L.F.collection(L.db, 'plays'), data).then(function (ref) {
+          mine.id = ref.id; if (mine.pendingEnd) HG._finish(mine, mine.pendingEnd);
+        });
+      }).catch(function () {});
+    },
+    /* 這一局正常結算 */
+    end: function (info) {
+      var mine = cur; if (!mine || mine.ended) return; mine.ended = true; info = info || {};
+      if (mine.id) HG._finish(mine, info); else mine.pendingEnd = info; // 開始的寫入還沒回來就先記著
+    },
+    _finish: function (mine, info) {
+      ready().then(function (L) {
+        if (!L || !mine.id) return;
+        var u = { done: true, endedAt: L.F.serverTimestamp(),
+                  secs: Math.max(0, Math.min(86400, Math.round(Number(info.secs != null ? info.secs : (Date.now() - (mine.t0 || Date.now())) / 1000) || 0))) };
+        var s = Number(info.score); if (isFinite(s) && info.score != null) u.score = Math.max(-1e9, Math.min(1e9, Math.round(s)));
+        var n = getName(info.name); if (n) u.name = n;
+        return L.F.updateDoc(L.F.doc(L.db, 'plays', mine.id), u);
+      }).catch(function () {});
+    }
+  };
+  var _s = HG.start; HG.start = function (l, n) { _s(l, n); if (cur) cur.t0 = Date.now(); };
+  setTimeout(function () { HG.visit(); }, 2500);   // 等遊戲載完再記訪客
+})();
+</script>
+<script>
+/* ===== 找不到中文聲音的提示（每天一分鐘遊戲統一做法）===== */
+(function(){
+  var shown=false;
+  function cfg(){ var s={}; try{ s=JSON.parse(localStorage.getItem('hanziGames.settings')||'{}')||{}; }catch(e){} return s; }
+  function isMandarin(v){ var l=String((v&&v.lang)||'').toLowerCase().replace(/_/g,'-'); if(l.indexOf('yue')===0||l.indexOf('zh-hk')===0) return false; return l==='zh'||l.indexOf('zh-')===0||l.indexOf('cmn')===0; }
+  var T={
+    none:{ zh:['這個裝置找不到中文（台灣）語音，聽不到念的內容。請到手機設定安裝「中文（台灣）」語音，或換一個裝置。','这个装置找不到中文（台湾）语音，听不到念的内容。请到手机设定安装「中文（台湾）」语音，或换一个装置。'],
+           es:'No se encontró una voz de chino (Taiwán) en este dispositivo, así que no se oirá el audio. Instala la voz «chino (Taiwán)» en los ajustes del móvil o usa otro dispositivo.',
+           en:'No Chinese (Taiwan) voice was found on this device, so you won’t hear the audio. Install the “Chinese (Taiwan)” voice in your phone settings, or use another device.' },
+    nosynth:{ zh:['這個瀏覽器不支援語音，聽不到念的內容。請換一個瀏覽器（例如 Chrome、Safari）。','这个浏览器不支援语音，听不到念的内容。请换一个浏览器（例如 Chrome、Safari）。'],
+           es:'Este navegador no admite voz, así que no se oirá el audio. Usa otro navegador (por ejemplo Chrome o Safari).',
+           en:'This browser does not support speech, so you won’t hear the audio. Try another browser (for example Chrome or Safari).' }
+  };
+  function show(kind){
+    if(shown||document.getElementById('hgVoiceHint')) return; shown=true;
+    var s=cfg(), lang=s.lang||'es', simp=s.script==='simp', t=T[kind];
+    var st=document.createElement('style');
+    st.textContent='#hgVoiceHint{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147482999;width:min(94vw,520px);box-sizing:border-box;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:#fff6dc;border:1px solid #d8b24a;color:#5b4410;font:13px/1.4 system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)}#hgVoiceHint .m{flex:1}#hgVoiceHint .m small{display:block;font-size:11px;opacity:.85;margin-top:2px}#hgVoiceHint button{border:0;background:transparent;color:inherit;font-size:16px;line-height:1;padding:0 2px;cursor:pointer}';
+    document.head.appendChild(st);
+    var d=document.createElement('div'); d.id='hgVoiceHint'; d.setAttribute('role','status');
+    var m=document.createElement('div'); m.className='m';
+    var zh=document.createElement('div'); zh.textContent = simp ? t.zh[1] : t.zh[0]; m.appendChild(zh);
+    if(lang!=='zh'){ var sm=document.createElement('small'); sm.textContent = lang==='en' ? t.en : t.es; m.appendChild(sm); }
+    var x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Close');
+    x.addEventListener('click',function(){ d.remove(); });
+    d.appendChild(m); d.appendChild(x); document.body.appendChild(d);
+  }
+  function check(){
+    try{
+      if(!window.speechSynthesis){ show('nosynth'); return; }
+      var vs=window.speechSynthesis.getVoices()||[];
+      if(vs.length && !vs.some(isMandarin)) show('none');   // 清單是空的時（有些手機一開始就是空的）先不判斷
+    }catch(e){}
+  }
+  function start(){
+    check();
+    try{ window.speechSynthesis.addEventListener('voiceschanged', check); }catch(e){}
+    setTimeout(check,1500); setTimeout(check,4000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ===== /找不到中文聲音的提示 ===== */
 </script>
 </body>
 </html>

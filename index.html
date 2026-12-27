@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>漢字收納 · Ordena los hanzi</title>
+<meta name="description" content="把堆滿房間的漢字放進對的箱子，練聲調和意思 · Pon cada hanzi en su caja y practica tonos y significado">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="每天一分鐘 · Cada día unos minutos">
+<meta property="og:title" content="漢字收納 · Ordena los hanzi">
+<meta property="og:description" content="把堆滿房間的漢字放進對的箱子，練聲調和意思 · Pon cada hanzi en su caja y practica tonos y significado">
+<meta property="og:url" content="https://wangchiapin.github.io/ordena-los-hanzi/">
+<meta property="og:image" content="https://wangchiapin.github.io/ordena-los-hanzi/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="漢字收納">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--wall:#4f7f86;--wall2:#3f6a71;--paper:#fff9ea;--ink:#3b2a20;--line:#4a3226;--red:#c0432f;--ok:#2f7a5b;--soft:#6b5f52}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#8fb9b8;color:var(--ink);font:16px/1.4 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:relative;max-width:500px;margin:0 auto;height:100vh;height:100dvh;min-height:540px;overflow:hidden;display:flex;flex-direction:column}
+.in{width:100%;max-width:620px;margin:0 auto;padding:0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#app>header,#app>section{position:relative;z-index:2}
+#top{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:6px}
+#top h1{font-size:21px;margin:0;flex:1;font-weight:700}
+#left{font-size:15px;background:var(--paper);border:2px solid var(--line);border-radius:9px;padding:3px 10px;font-variant-numeric:tabular-nums}
+#menu{height:44px;padding:0 14px;border-radius:10px;background:var(--wall2);color:var(--paper);font-size:15px}
+#boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;justify-content:center}
+.box{position:relative;height:102px;display:flex;flex-direction:column;align-items:center;padding-top:31px;transition:transform .15s}
+.box .bin{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.box .tone{position:relative;width:40px;height:24px}
+.box b{position:relative;font-size:16px;line-height:1.15}
+.box .cat{font-size:20px;margin-top:4px}.box small{position:relative;font-size:13px;color:var(--soft)}
+.box i{position:absolute;bottom:-5px;font-style:normal;font-size:14px;font-weight:700;background:var(--paper);border:2px solid var(--line);border-radius:7px;padding:0 9px;line-height:19px;font-variant-numeric:tabular-nums}
+.box.full .bd{fill:#cfe5c4}.box.full i{background:var(--ok);color:#fff}
+.ready .box .bd{fill:#ffe39a}
+.box.over{transform:scale(1.07)}
+.box.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#mid{display:flex;gap:8px;align-items:stretch;padding-top:13px;padding-bottom:4px}
+#tray{display:grid;grid-template-columns:repeat(5,38px);gap:4px;background:#cfc8ba;border:3px solid var(--line);border-radius:11px;padding:4px;align-content:center}
+.slot{height:44px;border-radius:7px;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center}
+.slot button{width:34px;height:40px;border-radius:5px;display:grid;place-items:center}.slot svg{width:34px;height:34px}
+.slot button.on{background:#f2c14e}
+#hold{flex:1;background:var(--paper);border:3px solid var(--line);border-radius:9px;padding:4px 8px;display:flex;align-items:center;gap:8px;height:70px;font-size:14px;line-height:1.25}
+#hold strong{font-size:32px;line-height:1}
+#hold em{font-style:normal;font-size:17px;font-weight:700;display:block}
+#hold span{flex:1}#hold small{font-size:13px;color:var(--soft)}
+#hold.bad{background:#f7dcd3}#hold.good{background:#dcebd9}
+@media(max-width:400px){#tray{grid-template-columns:repeat(5,31px);gap:3px;padding:4px}.slot button{width:27px}.slot svg{width:29px;height:29px}#hold strong{font-size:27px}}
+</style>
+<header id="top" class="in"><h1>漢字收納</h1><span id="left"></span><button id="menu">選單 Menú</button></header>
+<section id="boxes" class="in" aria-label="四個聲調箱子"></section>
+<section id="mid" class="in"><div id="tray" aria-label="放錯的東西"></div><div id="hold" aria-live="polite"></div></section>
+<style>
+#table{flex:1;position:relative;z-index:1}
+#world{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}#room{position:absolute;left:0;top:0;overflow:visible}
+#scene{position:absolute;inset:0;touch-action:none;cursor:pointer;margin:0 auto}
+.it{position:absolute;left:0;top:0;width:var(--s);height:var(--s);line-height:1;pointer-events:none;will-change:transform}
+.it svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.it.on{z-index:900!important;filter:drop-shadow(0 0 2px #ffd94a) drop-shadow(0 0 3px #ffd94a) drop-shadow(0 5px 3px #0005)}
+.it.drag{z-index:999!important}
+.slot .drag{pointer-events:none;position:relative;z-index:99}
+.fly{position:fixed;z-index:2000;pointer-events:none;margin:0!important}
+.pop{position:fixed;z-index:2100;pointer-events:none;transform:translateX(-50%);background:var(--ok);color:#fff;font-size:21px;font-weight:700;padding:4px 12px;border-radius:9px;white-space:nowrap;animation:pop 1.5s forwards}
+@keyframes pop{0%{opacity:0;translate:0 10px}12%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0;translate:0 -8px}}
+</style>
+<main id="table"><div id="scene"><div id="world"><svg id="room" viewBox="0 0 390 100" width="390" height="100" aria-hidden="true"></svg><div id="items"></div></div></div></main>
+</div>
+<style>
+#veil{position:fixed;inset:0;z-index:3000;background:#2b211ab0;display:flex;padding:14px;overflow:auto}
+#card{margin:auto;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:400px}
+#card h2{font-size:32px;line-height:1.1;margin:0 0 4px}
+#card #copy{font-size:13px;margin:12px 0 0}#card p{margin:0 0 12px;font-size:16px}#card p small{display:block;font-size:14px;color:var(--soft)}
+#card .lab{font-size:14px;color:var(--soft);margin:10px 0 5px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+
+.row button,.go{min-height:48px;border:2px solid var(--line);border-radius:9px;background:#fff;font-size:16px;line-height:1.2;padding:4px}
+.box small{letter-spacing:-.3px}
+.row button small{display:block;font-size:13px;color:var(--soft)}
+.row button[aria-pressed=true]{background:var(--wall);color:#fff}.row button[aria-pressed=true] small{color:#dfe7ec}
+.go{width:100%;margin-top:14px;background:var(--red);color:#fff;font-weight:700;font-size:19px;min-height:54px}
+.go.alt{background:#fff;color:var(--ink);font-size:16px;margin-top:8px;min-height:46px}
+#rev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#rev button{border:2px solid var(--line);border-radius:8px;background:#fff;padding:5px 9px;font-size:15px;min-height:46px}
+#rev b{font-size:23px;margin-right:4px}#rev svg{width:30px;height:30px;vertical-align:middle}
+#copy{font-size:13px;color:var(--soft);margin:12px 0 0;text-align:center}
+</style>
+<div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
+<script src="matter.min.js"></script>
+<script>
+{
+// 詞庫：每行一類，簡單的放前面。格式：繁 簡 拼音:西文。加字接在後面就好，聲調會自動從拼音判斷
+// 會讓人猶豫的字（雞魚蝦是動物也是食物）放 other，只在聲調模式出現
+const RAW={
+ animal:'狗狗gǒu:perro 貓猫māo:gato 鳥鸟niǎo:pájaro 馬马mǎ:caballo 牛牛niú:vaca 羊羊yáng:oveja 豬猪zhū:cerdo 兔兔tù:conejo 虎虎hǔ:tigre 蛇蛇shé:serpiente 象象xiàng:elefante 鼠鼠shǔ:ratón 猴猴hóu:mono 熊熊xióng:oso 龜龟guī:tortuga 鹿鹿lù:ciervo 狼狼láng:lobo',
+ food:'飯饭fàn:arroz 麵面miàn:fideos 蛋蛋dàn:huevo 肉肉ròu:carne 菜菜cài:verdura 湯汤tāng:sopa 糖糖táng:azúcar 米米mǐ:arroz_crudo 瓜瓜guā:melón 梨梨lí:pera 豆豆dòu:legumbre 餅饼bǐng:galleta 果果guǒ:fruta 鹽盐yán:sal 桃桃táo:durazno 粥粥zhōu:gachas_de_arroz',
+ color:'紅红hóng:rojo 白白bái:blanco 黑黑hēi:negro 黃黄huáng:amarillo 藍蓝lán:azul 綠绿lǜ:verde 灰灰huī:gris 紫紫zǐ:morado 棕棕zōng:marrón 青青qīng:verde_azulado',
+ insect:'蚊蚊wén:mosquito 蜂蜂fēng:abeja 蝶蝶dié:mariposa 蟻蚁yǐ:hormiga 蠅蝇yíng:mosca 蟬蝉chán:cigarra 蛾蛾é:polilla 蚤蚤zǎo:pulga 蝗蝗huáng:langosta',
+ body:'手手shǒu:mano 口口kǒu:boca 頭头tóu:cabeza 眼眼yǎn:ojo 耳耳ěr:oreja 腳脚jiǎo:pie 嘴嘴zuǐ:boca 牙牙yá:diente 臉脸liǎn:cara 鼻鼻bí:nariz 心心xīn:corazón 腿腿tuǐ:pierna 背背bèi:espalda',
+ nature:'山山shān:montaña 水水shuǐ:agua 火火huǒ:fuego 花花huā:flor 月月yuè:luna 雨雨yǔ:lluvia 樹树shù:árbol 草草cǎo:hierba 星星xīng:estrella 風风fēng:viento 雲云yún:nube 雪雪xuě:nieve 海海hǎi:mar 河河hé:río 石石shí:piedra',
+ thing:'書书shū:libro 門门mén:puerta 車车chē:coche 床床chuáng:cama 杯杯bēi:vaso 筆笔bǐ:bolígrafo 燈灯dēng:lámpara 刀刀dāo:cuchillo 碗碗wǎn:tazón 鞋鞋xié:zapato 傘伞sǎn:paraguas 球球qiú:pelota 錢钱qián:dinero 船船chuán:barco 桌桌zhuō:mesa 椅椅yǐ:silla 窗窗chuāng:ventana 帽帽mào:gorra 褲裤kù:pantalón 襪袜wà:calcetín 鐘钟zhōng:reloj 筷筷kuài:palillos',
+ other:'雞鸡jī:gallina 魚鱼yú:pez 蝦虾xiā:camarón 茶茶chá:té 酒酒jiǔ:alcohol'
+};
+const CAT={animal:['動物','动物','Animales'],food:['食物','食物','Comida'],color:['顏色','颜色','Colores'],insect:['昆蟲','昆虫','Insectos'],body:['身體','身体','Cuerpo'],nature:['大自然','大自然','Naturaleza'],thing:['物品','物品','Cosas']};
+const W=[];
+for(const g in RAW)RAW[g].split(' ').forEach(x=>{const m=x.match(/^(.)(.)([^:]+):(.+)$/u),q=m[3].normalize('NFD');W.push({g,tr:m[1],si:m[2],py:m[3],es:m[4].replaceAll('_',' '),t:/\u0304/.test(q)?1:/\u0301/.test(q)?2:/\u030c/.test(q)?3:4})});
+const LV=[{n:'初級',es:'Fácil',per:4},{n:'中級',es:'Medio',per:6},{n:'高級',es:'Difícil',per:8}];
+const TN=[['一聲','一声','1.er tono'],['二聲','二声','2.º tono'],['三聲','三声','3.er tono'],['四聲','四声','4.º tono']];
+const CUR=['','M5 7H41','M6 23L40 5','M5 9L20 24L41 6','M6 5L40 23'];
+const TRAY=5;
+const $=i=>document.getElementById(i);
+const svg=x=>`<svg viewBox="-3 -3 106 106" fill="none" stroke="#4a3226" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${x}</svg>`;
+// 字做成貼紙：深色外框、米白邊、彩色字（顏色跟聲調無關）
+const INK=['#c0392f','#2f6f9f','#3f7d3a','#8a4a9c','#b65a12','#1f7a78','#5b4a43'];
+// 表示顏色的字用自己的顏色，免得「紅」印成綠色把人搞混
+const OWN={紅:0,藍:1,綠:2,紫:3,黃:4,棕:4,青:5,黑:6,白:6,灰:6};
+const zi=(c,k)=>svg(`<g font-size="84" font-weight="700" text-anchor="middle"><text x="50" y="80" stroke-width="20">${c}</text><text x="50" y="80" stroke="#fff9ea" stroke-width="12.5">${c}</text><text x="50" y="80" stroke="${INK[k]}" fill="${INK[k]}" stroke-width="1">${c}</text></g>`);
+const face=o=>zi(ch(W[o.w]),OWN[W[o.w].tr]??o.w%7);
+
+// ── 物理 ── 世界寬 390，高度看手機；每個面有前後兩排，所以字可以前後重疊
+const M=window.Matter,WW=390,DY=[-11,0],FLOOR=[-22,0],TH=11;
+let eng=null,H=500,k=1,node=new Map(),geo=null;
+const hulls={};
+function hull(c){ // 依字的實際形狀算出外框，三角的、扁的字會有不同的站法
+ if(hulls[c])return hulls[c];
+ const a=document.createElement('canvas');a.width=a.height=112;const g=a.getContext('2d',{willReadFrequently:true});
+ g.translate(6,6);g.font='700 84px '+getComputedStyle(document.body).fontFamily;g.textAlign='center';g.lineWidth=20;g.lineJoin='round';g.strokeText(c,50,80);
+ const px=g.getImageData(0,0,112,112).data,p=[];
+ for(let y=0;y<112;y+=3){let l=-1,r=-1;for(let x=0;x<112;x++)if(px[(y*112+x)*4+3]>120){if(l<0)l=x;r=x}if(l>=0)p.push({x:l-3,y:y-3},{x:r-3,y:y-3})}
+ return hulls[c]=M.Vertices.hull(p);
+}
+function layout(){
+ const ya=H*.235,yb=H*.485,fl=H-12,bt=fl-96,bx=fl-50;
+ return{ya,yb,fl,bt,bx,zones:[
+  [17,128,ya,ya-2],[138,251,ya,ya-2],[261,373,ya,ya-2],
+  [17,163,yb,yb-ya-TH-2],[173,373,yb,yb-ya-TH-2],
+  [16,204,bt,bt-yb-TH-4],[4,204,fl,80,1],[209,266,fl,150,1],[266,354,bx,130]]};
+}
+function fixed(){
+ const g=geo,out=[];
+ for(const L of [0,1]){
+  const c={category:1<<L,mask:1<<L},R=(x0,y0,x1,y1)=>out.push(M.Bodies.rectangle((x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,{isStatic:true,friction:.9,collisionFilter:c}));
+  const board=(x0,x1,y)=>R(x0,y+DY[L],x1,y+TH);
+  board(8,382,g.ya);board(8,382,g.yb);board(12,208,g.bt);
+  R(268,g.bx+DY[L],352,g.fl+40);R(-60,g.fl+FLOOR[L],WW+60,g.fl+90);
+  R(-60,-400,0,g.fl+90);R(WW,-400,WW+60,g.fl+90);R(-60,-500,WW+60,-6);
+  R(8,-10,17,g.yb);R(373,-10,382,g.yb);R(128,-10,137,g.ya);R(252,-10,261,g.ya);R(164,g.ya,173,g.yb);
+ }
+ return out;
+}
+const sizeOf=()=>[78,68,57][P.lv]*Math.min(1.08,Math.sqrt(H/500));
+function body(o,x,y,a,L){
+ const s=S.s,f=s/106,h=hull(ch(W[o.w])),c=M.Vertices.centre(h);
+ const b=M.Bodies.fromVertices(x,y,[h.map(p=>({x:p.x*f,y:p.y*f}))],{friction:.75,frictionStatic:1.2,frictionAir:.012,restitution:.12,density:.0015,sleepThreshold:45,collisionFilter:{category:1<<L,mask:1<<L}});
+ M.Body.setAngle(b,a);b.o=o;o.L=L;b.ox=(c.x+3)*f;b.oy=(c.y+3)*f;
+ const n=node.get(o.id);n.b=b;n.el.style.transformOrigin=`${b.ox}px ${b.oy}px`;n.el.style.zIndex=L*100+o.id;
+ M.Composite.add(eng.world,b);return b;
+}
+const live=()=>[...node.values()].filter(n=>n.b).map(n=>n.b);
+const wake=()=>live().forEach(b=>M.Sleeping.set(b,false));
+// 把字倒進房間：每格由下往上放，再交給重力
+function mount(settle){
+ const r=$('scene').getBoundingClientRect();
+ H=Math.max(370,Math.min(640,r.height/(Math.max(200,r.width)/WW)));geo=layout();
+ eng=M.Engine.create({enableSleeping:true,positionIterations:10,velocityIterations:8});M.Composite.add(eng.world,fixed());
+ S.s=sizeOf();node=new Map();$('items').innerHTML='';$('items').style.setProperty('--s',S.s+'px');
+ const s=S.s*1.03,piles=[];
+ geo.zones.forEach(([x0,x1,y,h,f])=>[0,1].forEach(L=>{const dy=(f?FLOOR:DY)[L],cols=Math.floor((x1-x0)/s),rows=Math.floor((h+dy)/s);
+  if(cols*rows>0)piles.push({L,x0,x1,top:y-h,y:y+dy,cols,rows,n:0,w:(.15+Math.random()**2)*cols*rows})}));
+ mix(S.items.filter(o=>o.at==='table')).forEach(o=>{
+  const el=document.createElement('button');el.className='it';el.dataset.id=o.id;el.lang=lang();el.setAttribute('aria-label',ch(W[o.w]));el.innerHTML=face(o);$('items').append(el);node.set(o.id,{el,b:null});
+  const free=piles.filter(p=>p.n<p.cols*p.rows);let t=Math.random()*free.reduce((a,p)=>a+p.w,0),p=free[0]||piles[Math.random()*piles.length|0];
+  for(const q of free){t-=q.w;if(t<=0){p=q;break}}
+  if(!p.n)p.sh=Math.random();
+  const c=p.n%p.cols,row=p.n/p.cols|0;p.n++;
+  const slack=p.x1-p.x0-p.cols*s,x=p.x0+s*(c+.5)+slack*(p.cols>1?c/(p.cols-1)*p.sh:p.sh);
+  body(o,x,p.top+S.s*.5+(p.rows-1-row)*s,(Math.random()-.5)*.7,p.L);
+ });
+ room();fit();
+ if(settle||matchMedia('(prefers-reduced-motion:reduce)').matches)for(let j=0;j<360;j++)M.Engine.update(eng,1000/60);
+ paint();
+}
+function fit(){const r=$('scene').getBoundingClientRect();if(!geo||!r.width)return;k=Math.min(r.width/WW,r.height/H);$('world').style.transform=`translate(${(r.width-WW*k)/2}px,${r.height-H*k}px) scale(${k})`}
+const toWorld=(x,y)=>{const r=$('scene').getBoundingClientRect();return{x:(x-r.left-(r.width-WW*k)/2)/k,y:(y-r.top-(r.height-H*k))/k}};
+function paint(){for(const{el,b}of node.values())if(b)el.style.transform=`translate(${(b.position.x-b.ox).toFixed(2)}px,${(b.position.y-b.oy).toFixed(2)}px) rotate(${b.angle.toFixed(4)}rad)`}
+let last=0,acc=0;
+function loop(t){
+ requestAnimationFrame(loop);acc=Math.min(50,acc+t-last);last=t;if(!eng)return;
+ if(!live().some(b=>!b.isSleeping)){acc=0;return}
+ while(acc>=1000/60){M.Engine.update(eng,1000/60);acc-=1000/60}
+ for(const b of live())if(b.position.y>H+60||b.position.x<-30||b.position.x>WW+30||b.position.y<8){M.Body.setPosition(b,{x:237,y:geo.bt-60});M.Body.setVelocity(b,{x:0,y:0})}
+ paint();
+}
+const lift=id=>{const n=node.get(id);if(n?.b){M.Composite.remove(eng.world,n.b);n.b=null;wake()}};
+function gone(id){lift(id);node.get(id)?.el.remove();node.delete(id)}
+// 沒放進箱子就鬆手：從鬆手的地方掉下去
+function drop(o,x,y){
+ const p=toWorld(x,y),h=S.s/2;p.x=Math.max(h+2,Math.min(WW-h-2,p.x));p.y=Math.max(h,Math.min(geo.fl-h-2,p.y));
+ const b=body(o,p.x,p.y,0,1),st=M.Composite.allBodies(eng.world).filter(q=>q.isStatic&&q.collisionFilter.category===2);
+ const hit=()=>M.Query.collides(b,st).some(c=>c.depth>.5);
+ if(hit()){let best=null;for(let d=6;d<460&&!best;d+=6)for(const [i,j]of [[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1]]){const q={x:p.x+i*d,y:p.y+j*d};if(q.x<h||q.x>WW-h||q.y<h||q.y>geo.fl-h)continue;M.Body.setPosition(b,q);if(!hit()){best=q;break}}}
+ M.Body.setVelocity(b,{x:0,y:0});wake();paint();
+}
+function pick(x,y){ // 點到的字：前排優先；沒點準就找最近的
+ const p=toWorld(x,y),z=b=>+node.get(b.o.id).el.style.zIndex,a=M.Query.point(live(),p).sort((a,b)=>z(b)-z(a))[0];
+ if(a)return a.o.id;
+ const n=live().map(b=>[Math.hypot(b.position.x-p.x,b.position.y-p.y),b.o.id]).sort((a,b)=>a[0]-b[0])[0];return n&&n[0]<S.s*.62?n[1]:null;
+}
+
+// ── 房間 ── 正面看，層板、桌面、紙箱的位置跟上面的物理完全一樣
+function room(){
+ const g=geo,R=(x,y,w,h,c,s=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${s?`stroke-width="${s}"`:'stroke="none"'}/>`;
+ const F=(c,d,s=3)=>`<path fill="${c}" d="${d}" ${s?`stroke-width="${s}"`:'stroke="none"'}/>`;
+ const base=g.fl-44;let o='';
+ o+=R(-600,-700,1600,700+base,'#a9cfcb',0);
+ for(let x=-585;x<1000;x+=52)o+=R(x,-700,26,700+base,'#a1c8c4',0);
+ o+=R(-600,base-13,1600,13,'#fff4db',2.5)+R(-600,base,1600,900,'#ecd3a3',2.5);
+ o+='<g stroke="#cfae78" stroke-width="2">';for(let i=-14;i<=14;i++)o+=`<path d="M${195+i*62} ${base+2}L${195+i*120} ${base+130}"/>`;o+=`<path d="M-600 ${base+20}H1000M-600 ${base+52}H1000"/></g>`;
+ // 層架
+ o+=R(4,-13,382,g.yb+TH+13,'#c47f3d');
+ const cell=(x0,x1,y0,y1)=>R(x0,y0,x1-x0,y1-y0,'#87512a',2)+F('#744321',`M${x0} ${y0}H${x1}V${y0+12}H${x0+9}V${y1-15}L${x0} ${y1}Z`,0)+F('#f1bd74',`M${x0+9} ${y1-15}H${x1-9}L${x1} ${y1}H${x0}Z`,2);
+ for(const[a,b]of[[17,128],[137,252],[261,373]])o+=cell(a,b,-4,g.ya);
+ for(const[a,b]of[[17,164],[173,373]])o+=cell(a,b,g.ya+TH,g.yb);
+ o+=R(4,g.ya,382,TH,'#e2a354',2.5)+R(4,g.yb,382,TH,'#e2a354',2.5)+R(6,g.yb+TH,378,6,'#0002',0);
+ for(const x of[62,186,308])o+=R(x,g.ya+2.5,26,6,'#4f6f86',1.5);for(const x of[80,262])o+=R(x,g.yb+2.5,30,6,'#4f6f86',1.5);
+ // 矮桌
+ o+=F('#0000001c',`M6 ${g.fl-20}H210L222 ${g.fl+4}H-4Z`,0);
+ for(const x of[30,178])o+=R(x,g.bt+TH,11,g.fl-g.bt-TH-22,'#a8652e',2.5);
+ for(const x of[16,192])o+=R(x,g.bt+TH,13,g.fl-g.bt-TH,'#cf8c45',2.5);
+ o+=F('#f3c37c',`M20 ${g.bt-15}H200L208 ${g.bt}H12Z`)+R(12,g.bt,196,TH,'#d9944a');
+ // 紙箱
+ o+=F('#0000001c',`M262 ${g.fl-16}H362L372 ${g.fl+4}H254Z`,0)+F('#e6bd8a',`M276 ${g.bx-15}H344L352 ${g.bx}H268Z`)+R(268,g.bx,84,50,'#cc9a63')+F('#f1dbb2',`M303 ${g.bx-15}H317L318 ${g.bx}V${g.bx+17}H302V${g.bx}Z`,2)+`<path stroke-width="2.5" d="M331 ${g.bx+38}V${g.bx+28}M327 ${g.bx+32}L331 ${g.bx+27}L335 ${g.bx+32}M341 ${g.bx+38}V${g.bx+28}M337 ${g.bx+32}L341 ${g.bx+27}L345 ${g.bx+32}"/>`;
+ $('room').innerHTML=`<g fill="none" stroke="#5a3a22" stroke-linejoin="round" stroke-linecap="round">${o}</g>`;
+}
+
+let P={mode:'tone',lv:0,si:false,say:true};
+try{P={...P,...JSON.parse(localStorage.getItem('tonos.sample')||'{}')}}catch(e){}
+const saveP=()=>{try{localStorage.setItem('tonos.sample',JSON.stringify(P))}catch(e){}};
+let S=null,held=null,note=null;
+const ch=w=>P.si?w.si:w.tr;
+const bare=s=>s.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'').normalize('NFC');
+const boxes=()=>S.mode==='tone'?TN:S.cats.map(c=>CAT[c]);
+const nums=()=>boxes().map((_,i)=>i+1);
+const nm=b=>b[P.si?1:0];
+const lang=()=>P.si?'zh-Hans':'zh-Hant';
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function say(w){
+ if(!('speechSynthesis' in window))return;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w.tr);u.lang='zh-TW';u.rate=.65;
+  const v=speechSynthesis.getVoices(),f=r=>v.find(x=>r.test(x.lang.replace('_','-')));
+  const pick=f(/^zh-(Hant-)?TW/i)||f(/^(zh-(Hans-)?CN|cmn)/i);if(pick)u.voice=pick;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+
+function build(settle){
+ // 意思分類：每一局隨機抽 3 或 4 類，玩家不用選
+ const items=[],tone=P.mode==='tone',cats=mix(Object.keys(CAT)).slice(0,Math.random()<.5?3:4),n=tone?4:cats.length;
+ const per=n===3?[5,8,9][P.lv]:LV[P.lv].per;
+ for(let t=1;t<=n;t++){
+  let pool=W.map((w,i)=>i).filter(i=>tone?W[i].t===t&&W[i].g!=='insect':W[i].g===cats[t-1]);
+  if(!tone)pool=pool.slice(0,[6,10,99][P.lv]);
+  mix(pool).slice(0,per).forEach(w=>items.push({w,k:t}));
+ }
+ mix(items).forEach((o,i)=>{o.id=i;o.at='table';o.miss=0});
+ S={v:2,mode:P.mode,cats,items,over:null};held=null;note=null;mount(settle);
+}
+const it=id=>S.items.find(o=>o.id===id);
+const inTray=()=>S.items.filter(o=>o.at==='tray').sort((a,b)=>a.ts-b.ts);
+
+function draw(){
+ const per=S.items.length/boxes().length;
+ $('left').textContent='剩 '+S.items.filter(o=>o.at!=='done').length;
+ bins();$('boxes').className='in'+(held!=null?' ready':'');
+ nums().forEach(t=>{const c=S.items.filter(o=>o.at==='done'&&o.k===t).length,b=$('b'+t);
+  b.querySelector('i').textContent=c+'/'+per;b.classList.toggle('full',c===per)});
+ const tr=inTray();
+ $('tray').innerHTML=Array.from({length:TRAY},(_,i)=>{const o=tr[i];return '<div class="slot">'+(o?`<button data-id="${o.id}" lang="${lang()}" class="${held===o.id?'on':''}" aria-label="${ch(W[o.w])}">${face(o)}</button>`:'')+'</div>'}).join('');
+ for(const[id,n]of node)n.el.classList.toggle('on',held===id);
+ const h=$('hold');h.className=note?note.k:'';
+ if(held!=null){const o=it(held),w=W[o.w],tn=S.mode==='tone';h.innerHTML=`<strong lang="${lang()}">${ch(w)}</strong><span><em>${note?.py||!tn?w.py:bare(w.py)}</em>${note?note.t:!tn&&o.miss?`意思是<br><small>${w.es}</small>`:`放哪一箱？<br><small>${tn?'¿Qué tono?':'¿Qué grupo?'}</small>`}</span>`}
+ else h.innerHTML='<span>'+(note?note.t:'拿一個字<br><small>Toma un carácter</small>')+'</span>';
+}
+
+function take(id,quiet){
+ if(S.over)return;
+ held=id;note=null;draw();if(P.say&&!quiet)say(W[it(id).w]);
+}
+function fly(from,to,html){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!from.width)return;
+ const e=document.createElement('div');e.className='it fly';e.innerHTML=html;e.lang=lang();
+ e.style.cssText=`left:${from.left}px;top:${from.top}px;--s:${from.width}px;--r:0deg`;document.body.append(e);
+ e.animate([{transform:'none'},{transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.35)`}],{duration:300,easing:'ease-in'}).onfinish=()=>e.remove();
+}
+function put(t,rect){
+ if(held==null||S.over){note=null;draw();return}
+ const o=it(held),w=W[o.w],box=$('b'+t),el=document.querySelector(`[data-id="${o.id}"]`);
+ const from=rect||el.getBoundingClientRect(),html=face(o);
+ say(w);
+ if(o.k===t){
+  o.at='done';gone(o.id);held=null;note={k:'good',t:'對了！<br><small>¡Muy bien!</small>'};
+  const r=box.getBoundingClientRect();fly(from,r,html);
+  const p=document.createElement('div');p.className='pop';p.lang=lang();p.textContent=ch(w)+' '+w.py;
+  p.style.left=Math.min(innerWidth-62,Math.max(62,r.left+r.width/2))+'px';p.style.top=r.bottom-12+'px';document.body.append(p);setTimeout(()=>p.remove(),1500);
+  if(S.items.every(x=>x.at==='done'))S.over='win';
+ }else{
+  o.miss++;box.classList.remove('no');void box.offsetWidth;box.classList.add('no');
+  if(o.at==='table'){
+   gone(o.id);o.at='tray';o.ts=Date.now();held=null;note={k:'bad',t:`不是${nm(boxes()[t-1])}，先放旁邊<br><small>No: ${boxes()[t-1][2]}</small>`};
+   if(inTray().length>=TRAY)S.over='lose';
+  }else note={k:'bad',py:true,t:`是${nm(boxes()[o.k-1])}<br><small>${S.mode==='tone'?boxes()[o.k-1][2]:w.es}</small>`};
+ }
+ draw();if(S.over)setTimeout(end,900);
+}
+
+// 點一下拿起來，或直接拖進箱子
+let d=null;
+const boxAt=(x,y)=>nums().find(t=>{const r=$('b'+t).getBoundingClientRect();return x>=r.left-4&&x<=r.right+4&&y>=r.top-6&&y<=r.bottom+10});
+$('app').addEventListener('pointerdown',e=>{
+ if(S.over||d)return;const b=e.target.closest('[data-id]'),id=b?+b.dataset.id:e.target.closest('#scene')?pick(e.clientX,e.clientY):null;
+ if(id!=null)d={id,x:e.clientX,y:e.clientY,p:e.pointerId,on:false}});
+addEventListener('pointermove',e=>{
+ if(!d||e.pointerId!==d.p)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.on){if(Math.hypot(dx,dy)<9)return;d.on=true;take(d.id);lift(d.id)}
+ const el=document.querySelector(`[data-id="${d.id}"]`);el.classList.add('drag');const n=node.get(d.id);
+ if(n){const q=toWorld(e.clientX,e.clientY);el.style.transformOrigin='50% 50%';el.style.transform=`translate(${q.x-S.s/2}px,${q.y-S.s/2}px) scale(1.15)`}else el.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`;
+ const t=boxAt(e.clientX,e.clientY);nums().forEach(k=>$('b'+k).classList.toggle('over',k===t));
+});
+let skip=0;
+addEventListener('pointerup',e=>{
+ if(!d||e.pointerId!==d.p)return;const k=d;d=null;if(!k.on)return;skip=Date.now();
+ nums().forEach(t=>$('b'+t).classList.remove('over'));
+ const t=boxAt(e.clientX,e.clientY),el=document.querySelector(`[data-id="${k.id}"]`);
+ if(t)put(t,el.getBoundingClientRect());else{el.classList.remove('drag');if(node.has(k.id))drop(it(k.id),e.clientX,e.clientY);draw()}
+});
+addEventListener('pointercancel',e=>{if(d){const k=d;d=null;if(k.on&&node.has(k.id)){node.get(k.id).el.classList.remove('drag');drop(it(k.id),e.clientX,e.clientY)}draw()}});
+$('app').addEventListener('click',e=>{
+ if(Date.now()-skip<250)return;
+ const b=e.target.closest('[data-id]');if(b)return take(+b.dataset.id);
+ const x=e.target.closest('.box');if(x)return put(+x.id[1]);
+ if(e.target.closest('#scene')){const id=pick(e.clientX,e.clientY);if(id!=null)return take(id)}
+ if(e.target.closest('#hold')&&held!=null)say(W[it(held).w]);
+});
+
+const seg=(k,opts)=>`<div class="row">${opts.map(([v,a,b])=>`<button data-k="${k}" data-v='${v}' aria-pressed="${JSON.stringify(P[k])===String(v)}">${a}<small>${b}</small></button>`).join('')}</div>`;
+function menu(playing){
+ $('card').innerHTML=`<h2>漢字收納</h2><p style="margin:-2px 0 8px">Ordena los hanzi</p><p>房間裡堆滿了字。拿一個，放進對的箱子。<small>Todo está lleno de caracteres. Toma uno y ponlo en su caja.</small></p>
+ <p>放錯的會排到旁邊，${TRAY} 格滿了就結束。<small>Con ${TRAY} errores sin resolver, termina el juego.</small></p>
+ <div class="lab">玩法 Modo</div>${seg('mode',[['"tone"','聲調','Tonos'],['"cat"','意思分類','Grupos al azar']])}
+ <div class="lab">難度 Nivel</div>${seg('lv',LV.map((l,i)=>[i,l.n,l.es]))}
+ <div class="lab">字形 Caracteres</div>${seg('si',[[false,'繁體','Tradicional'],[true,'簡體','Simplificado']])}
+ <div class="lab">拿起來就唸 Leer al tomar</div>${seg('say',[[true,'唸','Sí, ayuda'],[false,'不唸','No, más difícil']])}
+ <button class="go" data-a="new">開始 Empezar</button>${playing?'<button class="go alt" data-a="back">繼續玩 Seguir jugando</button>':''}
+ <p id="copy">© 2026 @cadadiaunosminutos_ben_chino</p>`;
+ $('veil').hidden=false;
+}
+function end(){
+ const win=S.over==='win',bad=[...new Set(S.items.filter(o=>o.miss).map(o=>o.w))];
+ $('card').innerHTML=`<h2>${win?'收好了！':'旁邊放滿了'}</h2><p>${win?(bad.length?`放錯過 ${bad.length} 個字，再聽一次。`:'一個都沒放錯。'):'再聽一次這些字，然後重來。'}<small>${win?(bad.length?'Escucha otra vez los que fallaste.':'¡Todo ordenado sin errores!'):'Escucha estos caracteres e inténtalo de nuevo.'}</small></p>
+ <div id="rev">${bad.map(i=>`<button data-w="${i}"><b lang="${lang()}">${ch(W[i])}</b>${W[i].py}<br><small>${W[i].es}</small></button>`).join('')}</div>
+ <button class="go" data-a="new">再玩一次 Otra vez</button>${win&&P.lv<2?`<button class="go alt" data-a="next">下一級：${LV[P.lv+1].n} ${LV[P.lv+1].es}</button>`:''}<button class="go alt" data-a="menu">選單 Menú</button>`;
+ $('veil').hidden=false;
+}
+$('card').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.w)return say(W[b.dataset.w]);
+ if(b.dataset.k){P[b.dataset.k]=JSON.parse(b.dataset.v);saveP();const p=!!$('card').querySelector('[data-a=back]');if(b.dataset.k==='si')mount(true);menu(p);draw();return}
+ const a=b.dataset.a;if(a==='menu')return menu(false);
+ if(a==='next'){P.lv++;saveP()}
+ if(a!=='back'){build();draw()}
+ $('veil').hidden=true;
+});
+$('menu').onclick=()=>menu(!S.over);
+let binKey='';
+function bins(){
+ const key=S.mode+S.cats+P.si;if(key===binKey)return;binKey=key;
+ $('boxes').style.gridTemplateColumns=`repeat(${boxes().length},minmax(0,112px))`;
+ $('boxes').innerHTML=nums().map(t=>`<button class="box" id="b${t}" aria-label="${nm(boxes()[t-1])}"><svg class="bin" viewBox="0 0 84 98" preserveAspectRatio="none" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"><path class="bd" fill="#fff9ea" d="M5 27L10 95H74L79 27Z"/><path fill="#e6dac2" stroke="none" d="M7 29H77L76.500 35H7.500Z"/><path fill="#f3e8d0" d="M12 3H72L82 20V28H2V20Z"/><path fill="#a8957c" d="M16 7H68L75 20H9Z"/><path fill="#8d7a62" stroke="none" d="M18 9H66L68 13H16Z"/></svg>${S.mode==='tone'?`<svg class="tone" viewBox="0 0 46 28" fill="none" stroke="#c0432f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="${CUR[t]}"/></svg><b>${nm(TN[t-1])}</b>`:`<b class="cat">${nm(boxes()[t-1])}</b><small>${boxes()[t-1][2]}</small>`}<i></i></button>`).join('');
+}
+const ro=new ResizeObserver(fit);ro.observe($('scene'));
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,open:$('veil').hidden}));
+const start=s=>{if(s?.S?.v===2&&!s.S.over){S=s.S;mount(true);if(s.open)$('veil').hidden=true;else menu(true)}else{build(true);menu(false)}draw();requestAnimationFrame(loop)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
+}
+</script>
+</body>
+</html>

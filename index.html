@@ -677,5 +677,9 @@ if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
 })();
 /* ===== /找不到中文聲音的提示 ===== */
 </script>
+<script>
+/* 國外免費次數（限台灣）：只在線上版載入，後台在分享區 stats.html「管理 → 限台灣」；說明見 cadadiaunosminutos-share-zone/geo.js */
+try { if (location.hostname === 'wangchiapin.github.io') { var geS = document.createElement('script'); geS.src = '/cadadiaunosminutos-share-zone/geo.js'; geS.dataset.game = 'ordenahanzi'; document.body.appendChild(geS); } } catch (e) {}
+</script>
 </body>
 </html>
